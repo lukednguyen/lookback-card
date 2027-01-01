@@ -146,6 +146,55 @@ test("in live, a fast flick to the right keeps the time moving after release, th
   expect(Math.abs((await shownWallTime(page)) - last)).toBeLessThan(60);
 });
 
+// Seconds one flick past the speed cap coasts. Synthetic events fix the time between the two moves.
+async function hardFlick(page: Page): Promise<number> {
+  return page
+    .locator("lookback-card lbc-timeline")
+    .evaluate(async (tl: HTMLElement) => {
+      const canvas = tl.shadowRoot?.querySelector("canvas");
+      if (!canvas) throw new Error("no timeline canvas");
+      // A synthetic pointer cannot be captured.
+      canvas.setPointerCapture = () => {};
+      const fire = (type: string, clientX: number): void => {
+        canvas.dispatchEvent(
+          new PointerEvent(type, { pointerId: 1, clientX, bubbles: true }),
+        );
+      };
+      const end = new Promise<number>((done) => {
+        tl.addEventListener(
+          "seek",
+          (e) => done(e instanceof CustomEvent ? Number(e.detail) : 0),
+          { once: true },
+        );
+      });
+      fire("pointerdown", 0);
+      fire("pointermove", 10);
+      await new Promise((r) => setTimeout(r, 20));
+      fire("pointermove", 400);
+      fire("pointerup", 400);
+      const released = Number(Reflect.get(tl, "cur"));
+      return released - (await end);
+    });
+}
+
+test("the hardest flick covers 8 hours on a narrow and a wide card", async ({
+  page,
+}) => {
+  const widths: number[] = [];
+  for (const width of [420, 1000]) {
+    await page.setViewportSize({ width, height: 700 });
+    await fakeSocket(page, {});
+    await fakeHa(page);
+    await openCard(page, "&single=1");
+    await expectPicture(page);
+    const box = await timeline(page).boundingBox();
+    if (!box) throw new Error("no timeline box");
+    widths.push(box.width);
+    expect(Math.abs((await hardFlick(page)) - 8 * 3600)).toBeLessThan(60);
+  }
+  expect(widths[1]).toBeGreaterThan((widths[0] ?? 0) * 1.5);
+});
+
 async function cursorAt(page: Page, [x, y]: [number, number]): Promise<string> {
   return page.evaluate(
     ({ px, py }) => {

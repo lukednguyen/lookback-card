@@ -17,7 +17,8 @@ import {
 } from "./timeline-math";
 
 const SPAN_S = 1800;
-const FLICK_GAIN = 3;
+// The hardest flick covers 8 hours on any card width: it coasts from the 4 px/ms cap to the 0.02 stop speed.
+const COAST_S_PER_PX = (8 * 3600) / ((4 - 0.02) / 0.002002);
 // A first step back from live is at least this far, as the live skip button is.
 const LIVE_BACK_S = 30;
 const CANVAS_H = 40;
@@ -364,7 +365,7 @@ export class LbcTimeline extends LitElement {
       this.endCoast();
       return;
     }
-    const raw = this.cur - (move * FLICK_GAIN * SPAN_S) / this.width();
+    const raw = this.cur - move * COAST_S_PER_PX;
     this.cur = this.clamp(raw);
     if (this.cur !== raw || Math.abs(v) < 0.02) {
       this.stopCoast();
