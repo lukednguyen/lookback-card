@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.2
+
+- The hardest flick on the timeline covers 8 hours on phone and desktop alike; dragging is unchanged.
+
 ## 0.16.1
 
 - A flick on the timeline covers 3 times more time; dragging is unchanged.
