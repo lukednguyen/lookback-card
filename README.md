@@ -10,7 +10,13 @@ Run typecheck, lint, unit tests and build.
 npm run check
 ```
 
-Copy the built file to Home Assistant's www folder, add `/local/lookback-card.js` as a dashboard resource, then add the card from the card list.
+In HACS, open the menu, choose Custom repositories, add this URL with type Dashboard, download Lookback Card, reload the browser, then add the card.
+
+```
+https://github.com/lukednguyen/lookback-card
+```
+
+Without HACS, copy the built file to Home Assistant's www folder, add `/local/lookback-card.js` as a dashboard resource, then add the card from the card list.
 
 ```sh
 cp dist/lookback-card.js /config/www/
