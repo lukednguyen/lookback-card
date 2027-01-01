@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.1
+
+- A flick on the timeline covers 3 times more time; dragging is unchanged.
+
 ## 0.16.0
 
 - The card is renamed to Lookback Card: use `custom:lookback-card` and `lookback-card.js`.
